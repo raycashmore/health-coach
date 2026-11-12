@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   model: vi.fn(),
   answer: vi.fn(),
   read: vi.fn(),
+  latest: vi.fn(),
   review: vi.fn(),
   isCurrent: vi.fn()
 }));
@@ -47,7 +48,7 @@ beforeEach(() => {
   mocks.runtime.mockResolvedValue({
     config: { modelId: 'test/fake', labels: null },
     casePath: '/tmp/generic-case.json',
-    store: { read: mocks.read, review: mocks.review },
+    store: { read: mocks.read, latest: mocks.latest, review: mocks.review },
     model: mocks.model,
     isCurrent: mocks.isCurrent
   });
@@ -148,6 +149,20 @@ it('replays and saves review through freshness-aware storage without loading a p
   expect(await reviewed.json()).toEqual({ saved: true });
   expect(reviewed.headers.get('Cache-Control')).toBe('no-store');
   expect(mocks.review).toHaveBeenCalledExactlyOnceWith(ownerId, id, review, mocks.isCurrent);
+  expect(mocks.load).not.toHaveBeenCalled();
+  expect(mocks.model).not.toHaveBeenCalled();
+  expect(mocks.answer).not.toHaveBeenCalled();
+});
+
+it('loads the latest saved answer or an empty state without generating', async () => {
+  mocks.latest.mockResolvedValueOnce({ snapshot: { id } }).mockResolvedValueOnce(null);
+  const saved = await POST(request({ action: 'latest', activity: null }));
+  expect(saved.status).toBe(200);
+  expect(await saved.json()).toEqual({ id });
+  expect(saved.headers.get('Cache-Control')).toBe('no-store');
+  const empty = await POST(request({ action: 'latest', activity: null }));
+  expect(await empty.json()).toEqual({ snapshot: null });
+  expect(mocks.latest).toHaveBeenCalledWith(ownerId, mocks.isCurrent);
   expect(mocks.load).not.toHaveBeenCalled();
   expect(mocks.model).not.toHaveBeenCalled();
   expect(mocks.answer).not.toHaveBeenCalled();

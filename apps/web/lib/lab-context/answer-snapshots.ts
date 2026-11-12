@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { lstat, mkdir, open, readFile, realpath } from 'node:fs/promises';
+import { lstat, mkdir, open, readFile, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { z } from 'zod';
@@ -144,6 +144,36 @@ export function createAnswerSnapshotStore(
       verifySnapshot(snapshot, input, id);
       await fresh(input, isCurrent);
       return { snapshot, input };
+    },
+    async latest(ownerId: string, isCurrent: PacketFreshness) {
+      uuidSchema.parse(ownerId);
+      await verifyRoot();
+      const ownerDirectory = path.join(root, ownerId);
+      let entries;
+      try {
+        entries = await readdir(ownerDirectory, { withFileTypes: true });
+      } catch (error) {
+        if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return null;
+        throw error;
+      }
+      if ((await realpath(ownerDirectory)) !== ownerDirectory || ((await lstat(ownerDirectory)).mode & 0o077) !== 0)
+        throw new Error('invalid-owner-directory');
+      const completed: ContextAnswerSnapshot[] = [];
+      for (const entry of entries) {
+        uuidSchema.parse(entry.name);
+        const locationPath = await verifyLocation(ownerId, entry.name);
+        try {
+          const snapshot = contextAnswerSnapshotSchema.parse(await readRecord(path.join(locationPath, 'result.json')));
+          if (snapshot.id !== entry.name) throw new Error('snapshot-input-mismatch');
+          completed.push(snapshot);
+        } catch (error) {
+          // A prepared run may have no result yet. All other corruption fails closed.
+          if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error;
+        }
+      }
+      completed.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id.localeCompare(a.id));
+      const newest = completed[0];
+      return newest ? this.read(ownerId, newest.id, isCurrent) : null;
     },
     async review(ownerId: string, id: string, raw: ContextAnswerReview, isCurrent: PacketFreshness) {
       const review = contextAnswerReviewSchema.parse(raw);

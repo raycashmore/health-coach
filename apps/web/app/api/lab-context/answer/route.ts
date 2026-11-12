@@ -8,6 +8,7 @@ import { runPacketAnswer } from '../../../../lib/lab-context/packet-answer';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const bodySchema = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('latest'), activity: privateContextBodySchema.shape.activity }),
   z.strictObject({ action: z.literal('generate'), activity: privateContextBodySchema.shape.activity }),
   z.strictObject({
     action: z.literal('replay'),
@@ -70,6 +71,10 @@ export async function POST(request: Request) {
   }
   try {
     const execution = await answerRuntime(ownerId, body.activity);
+    if (body.action === 'latest') {
+      const latest = await execution.store.latest(ownerId, execution.isCurrent);
+      return reply(latest ? latest.snapshot : { snapshot: null });
+    }
     if (body.action === 'replay') {
       const { snapshot } = await execution.store.read(ownerId, body.id, execution.isCurrent);
       return reply(snapshot);

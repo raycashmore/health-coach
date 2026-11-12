@@ -37,6 +37,17 @@ const rating = {
 };
 
 describe('private answer replay storage', () => {
+  it('finds the newest completed answer, ignoring incomplete runs and isolating owners', async () => {
+    const { store, snapshot } = await setup();
+    const { input } = await store.read(ownerId, snapshot.id, async () => true);
+    await store.prepare(ownerId, input);
+    expect(await store.latest(otherOwner, async () => true)).toBeNull();
+    expect((await store.latest(ownerId, async () => true))?.snapshot.id).toBe(snapshot.id);
+    const newerId = await store.prepare(ownerId, input);
+    await store.complete(ownerId, { ...snapshot, id: newerId, createdAt: '2099-01-01T00:00:00Z' }, async () => true);
+    expect((await store.latest(ownerId, async () => true))?.snapshot.id).toBe(newerId);
+    await expect(store.latest(ownerId, async () => false)).rejects.toThrow('stale-context-packet');
+  });
   it('requires an absolute ignored directory before any private write', async () => {
     expect(() => createAnswerSnapshotStore('relative')).toThrow('absolute-private-directory-required');
     const { directory, store, snapshot } = await setup();

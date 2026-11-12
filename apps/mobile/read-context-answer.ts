@@ -4,7 +4,7 @@ import { privateCaseActivity } from './read-private-context';
 import { readWearableSnapshot } from './read-wearable-snapshot';
 import { supabase } from './supabase-client';
 
-async function postAnswer(action: 'generate' | 'replay' | 'review', payload: () => Promise<object>) {
+async function postAnswer(action: 'generate' | 'replay' | 'review' | 'latest', payload: () => Promise<object>) {
   if (!__DEV__) throw new Error('The cited answer is available only in development.');
   const serverUrl = process.env.EXPO_PUBLIC_HEALTH_COACH_API_URL;
   if (!serverUrl || !/^https?:\/\//.test(serverUrl))
@@ -38,13 +38,21 @@ async function postAnswer(action: 'generate' | 'replay' | 'review', payload: () 
   }
 }
 
+export async function readLatestContextAnswer() {
+  const body = await postAnswer('latest', async () => ({ activity: await currentActivity() }));
+  if (typeof body === 'object' && body !== null && 'snapshot' in body && body.snapshot === null) return null;
+  return verifiedAnswer(body);
+}
+
 export async function generateContextAnswer() {
   const body = await postAnswer('generate', async () => ({ activity: await currentActivity() }));
   return verifiedAnswer(body);
 }
 
 export async function replayContextAnswer(id: string) {
-  return verifiedAnswer(await postAnswer('replay', async () => ({ id, activity: await currentActivity() })));
+  const snapshot = verifiedAnswer(await postAnswer('replay', async () => ({ id, activity: await currentActivity() })));
+  if (snapshot.id !== id) throw new Error('The saved answer response did not match this run.');
+  return snapshot;
 }
 
 export async function reviewContextAnswer(id: string, review: ContextAnswerReview) {
