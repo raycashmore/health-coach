@@ -10,7 +10,8 @@
     "./iron-regulation-panel": "./src/iron-regulation-panel.ts",
     "./i-screen-json": "./src/i-screen-json.ts",
     "./wearable-explanation-scorers": "./src/wearable-explanation-scorers.ts",
-    "./wearable-review": "./src/wearable-review.ts"
+    "./wearable-review": "./src/wearable-review.ts",
+    "./lab-context-answer": "./src/lab-context-answer.ts"
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json",

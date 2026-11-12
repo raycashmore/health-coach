@@ -43,4 +43,64 @@ describe('live call budget', () => {
       await rm(directory, { recursive: true });
     }
   });
+  it('enforces the approved call count even when the monetary allowance remains', async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), 'budget-'));
+    let calls = 0;
+    const call = async () => {
+      calls++;
+      return { usage: { inputTokens: { total: 1 }, outputTokens: { total: 1 } } };
+    };
+    try {
+      await withLiveBudget(directory, 5, call, 2);
+      await withLiveBudget(directory, 5, call, 2);
+      await expect(withLiveBudget(directory, 5, call, 2)).rejects.toThrow('live-workload-exhausted');
+      expect(calls).toBe(2);
+      const ledger = JSON.parse(await readFile(path.join(directory, 'budget.json'), 'utf8'));
+      expect(ledger.calls).toHaveLength(2);
+      expect(ledger.reservedMicroUsd).toBe(200000);
+    } finally {
+      await rm(directory, { recursive: true });
+    }
+  });
+  it('does not dispatch a concurrent call while the budget lock is held', async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), 'budget-'));
+    let release: (() => void) | undefined;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let started: (() => void) | undefined;
+    const dispatch = new Promise<void>((resolve) => {
+      started = resolve;
+    });
+    let secondCalled = false;
+    const first = withLiveBudget(
+      directory,
+      5,
+      async () => {
+        started!();
+        await pending;
+        return { usage: { inputTokens: { total: 1 }, outputTokens: { total: 1 } } };
+      },
+      1
+    );
+    try {
+      await dispatch;
+      await expect(
+        withLiveBudget(
+          directory,
+          5,
+          async () => {
+            secondCalled = true;
+            return { usage: { inputTokens: { total: 1 }, outputTokens: { total: 1 } } };
+          },
+          1
+        )
+      ).rejects.toThrow();
+      expect(secondCalled).toBe(false);
+    } finally {
+      release!();
+      await first;
+      await rm(directory, { recursive: true });
+    }
+  });
 });

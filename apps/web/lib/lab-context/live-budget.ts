@@ -15,7 +15,7 @@ const ledgerSchema = z.object({
 const reservationMicroUsd = 100_000;
 export async function withLiveBudget<
   T extends { usage: { inputTokens: { total?: number }; outputTokens: { total?: number } } }
->(directory: string, allowanceUsd: number, call: () => PromiseLike<T>) {
+>(directory: string, allowanceUsd: number, call: () => PromiseLike<T>, maxCalls = 50) {
   if (!Number.isFinite(allowanceUsd) || allowanceUsd <= 0 || allowanceUsd > 5)
     throw new Error('invalid-live-allowance');
   await mkdir(directory, { recursive: true, mode: 0o700 });
@@ -31,6 +31,8 @@ export async function withLiveBudget<
         throw new Error('invalid-budget-ledger');
     }
     if (ledger.calls.some((row) => row.state !== 'settled')) throw new Error('unsettled-paid-outcome');
+    if (!Number.isSafeInteger(maxCalls) || maxCalls < 1 || ledger.calls.length >= maxCalls)
+      throw new Error('live-workload-exhausted');
     if (ledger.reservedMicroUsd + reservationMicroUsd > Math.floor(allowanceUsd * 1_000_000))
       throw new Error('live-budget-exhausted');
     const save = async () => {

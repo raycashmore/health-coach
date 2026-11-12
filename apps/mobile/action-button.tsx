@@ -2,12 +2,14 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { colors, fonts } from './theme';
 
 export function ActionButton({
+  accessibilityLabel,
   disabled = false,
   label,
   onPress,
   selected,
   variant = 'primary'
 }: {
+  accessibilityLabel?: string;
   disabled?: boolean;
   label: string;
   onPress: () => void;
@@ -17,6 +19,7 @@ export function ActionButton({
   const filled = variant === 'primary' || selected === true;
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ disabled, selected }}
       disabled={disabled}

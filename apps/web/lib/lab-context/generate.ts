@@ -6,7 +6,10 @@ import type { EvidencePacket } from './evidence';
 
 export const defaultContextModel = 'openai/gpt-6.1-terra';
 export const contextReasoning = 'medium';
-export async function generateContextAnswer(evidence: EvidencePacket, model: LanguageModel) {
+export async function generateContextAnswer(
+  evidence: Pick<EvidencePacket, 'prompt' | 'evidenceIds'>,
+  model: LanguageModel
+) {
   const result = await generateText({
     model,
     reasoning: contextReasoning,
