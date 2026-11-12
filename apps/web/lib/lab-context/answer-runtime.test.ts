@@ -163,12 +163,22 @@ it('refuses an approval edited after runtime initialization before gateway acces
 it('uses only the approved model after verifying the catalog price, without dispatching generation', async () => {
   const execution = await answerRuntime(ownerId, (await setupPacket()).sourceContext.activity);
   await execution.model();
-  expect(mocks.fetch).toHaveBeenCalledExactlyOnceWith(
+  expect(mocks.fetch).toHaveBeenCalledWith(
     'https://ai-gateway.vercel.sh/v1/models',
     expect.objectContaining({ redirect: 'error' })
   );
   expect(mocks.gateway).toHaveBeenCalledExactlyOnceWith(defaultContextModel);
   expect(mocks.wrap).toHaveBeenCalledOnce();
+});
+
+it('rejects model authentication before constructing or dispatching a paid model', async () => {
+  const execution = await answerRuntime(ownerId, null);
+  mocks.fetch.mockResolvedValueOnce(
+    Response.json({ data: [{ id: defaultContextModel, pricing: { input: '0.000001', output: '0.000005' } }] })
+  );
+  mocks.fetch.mockResolvedValueOnce(Response.json({ error: { message: 'PRIVATE_SENTINEL' } }, { status: 401 }));
+  await expect(execution.model()).rejects.toThrow('model-authentication-failed');
+  expect(mocks.gateway).not.toHaveBeenCalled();
 });
 
 it('rejects catalog price drift or an absent gateway key before constructing a model', async () => {

@@ -278,3 +278,14 @@ it('discards a pending generation after the private packet reloads', async () =>
   expect(content()).not.toContain('Generic source-backed observation.');
   expect(content()).not.toContain('Reload saved answer');
 });
+
+it('shows a safe model authentication error without exposing server or provider content', async () => {
+  mocks.fetch.mockResolvedValueOnce(
+    Response.json({ code: 'model-authentication-failed', error: 'PRIVATE_SENTINEL' }, { status: 503 })
+  );
+  await act(async () => root.render(<CitedContextAnswer packet={packet} />));
+  await press('Generate cited answer');
+  expect(content()).toContain('The model connection needs a valid server key.');
+  expect(content()).not.toContain('PRIVATE_SENTINEL');
+  expect(content()).not.toContain('Generic source-backed observation.');
+});

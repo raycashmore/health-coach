@@ -90,7 +90,9 @@ export async function POST(request: Request) {
       sourceContext: { activity: body.activity, asOf: now.toISOString() }
     });
     return reply(result.snapshot);
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === 'model-authentication-failed')
+      return reply({ code: 'model-authentication-failed' }, 503);
     return reply(
       {
         error:

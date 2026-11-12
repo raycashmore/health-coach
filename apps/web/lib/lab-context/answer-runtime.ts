@@ -85,6 +85,13 @@ export async function answerRuntime(ownerId: string, currentActivity: z.infer<ty
       const pricing = z.object({ input: z.string(), output: z.string() }).safeParse(selected?.pricing);
       if (!pricing.success || Number(pricing.data.input) !== 0.000001 || Number(pricing.data.output) !== 0.000005)
         throw new Error('catalog-contract-changed');
+      const access = await fetch('https://ai-gateway.vercel.sh/v1/credits', {
+        headers: { Authorization: `Bearer ${process.env.AI_GATEWAY_API_KEY}` },
+        redirect: 'error',
+        signal: AbortSignal.timeout(15000)
+      });
+      if (access.status === 401 || access.status === 403) throw new Error('model-authentication-failed');
+      if (!access.ok) throw new Error('model-access-unavailable');
       return wrapLanguageModel({
         model: gateway(config.modelId),
         middleware: {

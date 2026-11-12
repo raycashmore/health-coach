@@ -166,3 +166,11 @@ it('keeps approval, source, provider and replay failures out of responses', asyn
   expect(response.status).toBe(503);
   expect(await response.text()).not.toContain('PRIVATE_SENTINEL');
 });
+
+it('returns only a safe authentication category before answer generation', async () => {
+  mocks.model.mockRejectedValueOnce(new Error('model-authentication-failed'));
+  const response = await POST(request());
+  expect(response.status).toBe(503);
+  expect(await response.json()).toEqual({ code: 'model-authentication-failed' });
+  expect(mocks.answer).not.toHaveBeenCalled();
+});

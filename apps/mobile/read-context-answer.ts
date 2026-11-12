@@ -11,6 +11,7 @@ async function postAnswer(action: 'generate' | 'replay' | 'review', payload: () 
     throw new Error('Configure the Health Coach server URL to use the cited answer.');
   const session = await supabase?.auth.getSession().catch(() => null);
   if (!session?.data.session) throw new Error('Sign in again before using the cited answer.');
+  let modelAuthenticationFailed = false;
   try {
     const response = await fetch(`${serverUrl.replace(/\/$/, '')}/api/lab-context/answer`, {
       method: 'POST',
@@ -19,10 +20,16 @@ async function postAnswer(action: 'generate' | 'replay' | 'review', payload: () 
       cache: 'no-store',
       signal: AbortSignal.timeout(action === 'generate' ? 120_000 : 15_000)
     });
-    if (!response.ok) throw new Error('Request failed');
     const body: unknown = await response.json();
+    if (!response.ok) {
+      modelAuthenticationFailed =
+        typeof body === 'object' && body !== null && 'code' in body && body.code === 'model-authentication-failed';
+      throw new Error('Request failed');
+    }
     return body;
   } catch {
+    if (modelAuthenticationFailed)
+      throw new Error('The model connection needs a valid server key. No answer was generated.');
     throw new Error(
       action === 'review'
         ? 'The review could not be saved. Please try again.'
