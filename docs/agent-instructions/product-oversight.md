@@ -4,6 +4,14 @@ Use when grooming the backlog, or selecting, expanding or accepting a
 capability. Resume from the
 [current handoff and governing records](issue-tracker.md#start-or-resume).
 
+## Session cycle
+
+Use `ray-groom-backlog` to agree direction, define tasks and approve their
+ranking; use `ray-next-feature` to deliver one selected outcome; normally finish
+with `~/.agents/skills/retro/SKILL.md` to propose improvements to how the work
+was done. Keep each phase explicit in the handoff. When feedback changes the
+product direction, return to grooming before expanding the active feature.
+
 ## Groom the backlog
 
 Grooming sets priority, interactively with the owner, in its own session. Use
