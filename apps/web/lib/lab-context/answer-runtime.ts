@@ -78,11 +78,12 @@ export async function answerRuntime(ownerId: string, currentActivity: z.infer<ty
       if (!response.ok) throw new Error('catalog-unavailable');
       const catalog = z
         .object({
-          data: z.array(z.object({ id: z.string(), pricing: z.object({ input: z.string(), output: z.string() }) }))
+          data: z.array(z.object({ id: z.string(), pricing: z.unknown() }))
         })
         .parse(await response.json());
       const selected = catalog.data.find((entry) => entry.id === config.modelId);
-      if (!selected || Number(selected.pricing.input) !== 0.000001 || Number(selected.pricing.output) !== 0.000005)
+      const pricing = z.object({ input: z.string(), output: z.string() }).safeParse(selected?.pricing);
+      if (!pricing.success || Number(pricing.data.input) !== 0.000001 || Number(pricing.data.output) !== 0.000005)
         throw new Error('catalog-contract-changed');
       return wrapLanguageModel({
         model: gateway(config.modelId),

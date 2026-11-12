@@ -183,6 +183,30 @@ it('rejects catalog price drift or an absent gateway key before constructing a m
   expect(mocks.fetch).toHaveBeenCalledOnce();
 });
 
+it('checks the selected text model without requiring text output pricing on unrelated catalogue entries', async () => {
+  const execution = await answerRuntime(ownerId, null);
+  mocks.fetch.mockResolvedValueOnce(
+    Response.json({
+      data: [
+        { id: 'test/embedding', pricing: { input: '0.000001' } },
+        { id: 'test/video', pricing: { video: '0.01' } },
+        { id: defaultContextModel, pricing: { input: '0.000001', output: '0.000005' } }
+      ]
+    })
+  );
+  await expect(execution.model()).resolves.toBeDefined();
+  expect(mocks.gateway).toHaveBeenCalledExactlyOnceWith(defaultContextModel);
+});
+
+it('still rejects missing output pricing for the approved text model', async () => {
+  const execution = await answerRuntime(ownerId, null);
+  mocks.fetch.mockResolvedValueOnce(
+    Response.json({ data: [{ id: defaultContextModel, pricing: { input: '0.000001' } }] })
+  );
+  await expect(execution.model()).rejects.toThrow('catalog-contract-changed');
+  expect(mocks.gateway).not.toHaveBeenCalled();
+});
+
 it('requires explicit absolute config and case paths and bounded approval contents', async () => {
   vi.stubEnv('HEALTH_COACH_LAB_ANSWER_CONFIG', 'relative.json');
   await expect(answerRuntime(ownerId, (await setupPacket()).sourceContext.activity)).rejects.toThrow(
