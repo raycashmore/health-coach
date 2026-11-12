@@ -5,11 +5,18 @@ import { z } from 'zod';
 const ledgerSchema = z.object({
   reservedMicroUsd: z.number().int().nonnegative(),
   calls: z.array(
-    z.object({
-      state: z.enum(['reserved', 'settled', 'unknown']),
-      inputTokens: z.number().int().nonnegative().optional(),
-      outputTokens: z.number().int().nonnegative().optional()
-    })
+    z
+      .object({
+        state: z.enum(['reserved', 'settled', 'unknown', 'reviewed-unknown']),
+        reviewedAt: z.iso.datetime().optional(),
+        reviewReason: z.literal('uncertain-outcome-reservation-retained').optional(),
+        inputTokens: z.number().int().nonnegative().optional(),
+        outputTokens: z.number().int().nonnegative().optional()
+      })
+      .refine(
+        (row) => row.state !== 'reviewed-unknown' || Boolean(row.reviewedAt && row.reviewReason),
+        'Review evidence required'
+      )
   )
 });
 const reservationMicroUsd = 100_000;
@@ -30,7 +37,8 @@ export async function withLiveBudget<
       if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT'))
         throw new Error('invalid-budget-ledger');
     }
-    if (ledger.calls.some((row) => row.state !== 'settled')) throw new Error('unsettled-paid-outcome');
+    if (ledger.calls.some((row) => row.state !== 'settled' && row.state !== 'reviewed-unknown'))
+      throw new Error('unsettled-paid-outcome');
     if (!Number.isSafeInteger(maxCalls) || maxCalls < 1 || ledger.calls.length >= maxCalls)
       throw new Error('live-workload-exhausted');
     if (ledger.reservedMicroUsd + reservationMicroUsd > Math.floor(allowanceUsd * 1_000_000))

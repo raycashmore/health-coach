@@ -1,10 +1,34 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { withLiveBudget } from './live-budget';
 
 describe('live call budget', () => {
+  it('retains the reservation and attempt count after explicit review of an uncertain outcome', async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), 'budget-'));
+    const filename = path.join(directory, 'budget.json');
+    const reviewed = {
+      state: 'reviewed-unknown',
+      reviewedAt: '2026-01-23T00:00:00Z',
+      reviewReason: 'uncertain-outcome-reservation-retained'
+    };
+    const call = async () => ({ usage: { inputTokens: { total: 100 }, outputTokens: { total: 20 } } });
+    try {
+      await writeFile(filename, JSON.stringify({ reservedMicroUsd: 100000, calls: [reviewed] }));
+      await expect(withLiveBudget(directory, 0.15, call, 5)).rejects.toThrow('live-budget-exhausted');
+      await expect(withLiveBudget(directory, 0.5, call, 1)).rejects.toThrow('live-workload-exhausted');
+      await withLiveBudget(directory, 0.5, call, 5);
+      const ledger = JSON.parse(await readFile(filename, 'utf8'));
+      expect(ledger.reservedMicroUsd).toBe(200000);
+      expect(ledger.calls).toHaveLength(2);
+      expect(ledger.calls[0]).toEqual(reviewed);
+      await writeFile(filename, JSON.stringify({ reservedMicroUsd: 100000, calls: [{ state: 'reviewed-unknown' }] }));
+      await expect(withLiveBudget(directory, 0.5, call, 5)).rejects.toThrow('invalid-budget-ledger');
+    } finally {
+      await rm(directory, { recursive: true });
+    }
+  });
   it('reserves before dispatch and prevents spending above the approved total', async () => {
     const directory = await mkdtemp(path.join(tmpdir(), 'budget-'));
     let calls = 0;
