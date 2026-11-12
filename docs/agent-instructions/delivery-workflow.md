@@ -56,6 +56,20 @@ which surface and environment were exercised. Private imports, real evaluations
 and hosted inspection require applicable authority; preserve unresolved gates
 rather than silently running them or substituting synthetic proof.
 
+### Owner walkthrough
+
+Before handing over an interface change, inspect a representative populated
+screen against the relevant Pencil design: reading order, content density,
+source disclosure and the owner's next action. Reusing design tokens alone
+does not establish a match. Include this evidence in the product review.
+
+Prove the agreed journey in the running environment before asking the owner
+to repeat a test. After credential or configuration changes, verify the server's
+effective configuration; a saved file or successful standalone probe does not
+prove what an existing process uses. Reuse the phone diagnostics and the exact
+request path, within the approved workload. Report the boundary reached and
+any remaining owner judgement in plain language.
+
 ## Publication and migrations
 
 Run `node scripts/publication-preflight.mjs` after refreshing remote refs for a

@@ -50,6 +50,18 @@ Use the shared `~/.agents/skills/ray-next-feature/` workflow when invoked; its
 `SUBAGENTS.md` there if delegation is required and authorized. Keep shared rules
 in those sources rather than copying them here.
 
+For discovery work, lead the existing issue with an owner-readable example:
+what the owner will see or do, what might make it useful, and what the session
+will teach. The agent supplies a sample answer or screen before expanding the
+build. Use the owner's response to refine the hypothesis; a detailed ticket or
+approval to explore does not establish that the experience is understood.
+
+Keep evaluation work alongside the product journey. Agree how feedback will
+inform a change, and put experimental controls in a separate review flow when
+they interrupt the experience being tested. Preserve named learning tools such
+as Langfuse in the acceptance evidence. Show the resulting screen and linked
+trace when that is the agreed learning loop.
+
 ## Handle new evidence
 
 Routine defects stay within the slice. Reconsider direction when a material
