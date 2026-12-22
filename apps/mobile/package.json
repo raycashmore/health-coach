@@ -4,9 +4,9 @@
   "private": true,
   "main": "index.ts",
   "scripts": {
-    "android": "expo run:android",
-    "build": "expo export --platform android",
-    "dev": "expo start --dev-client",
+    "android": "varlock load && expo run:android",
+    "build": "varlock load && expo export --platform android",
+    "dev": "varlock load && expo start --dev-client",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
@@ -28,6 +28,7 @@
     "@types/react": "^19.0.0",
     "test-renderer": "1.2.0",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "varlock": "^1.26.0"
   }
 }

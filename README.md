@@ -31,6 +31,12 @@ More detail is in [docs/architecture.md](docs/architecture.md). The monorepo dec
 
 ## Local development
 
+### Environment variables
+
+[varlock](https://varlock.dev) validates the variables declared in the `.env.schema` file of `apps/web` and
+`apps/mobile`. Values stay in the ignored `.env.local` beside each schema. Declare new variables there, mark secrets
+`@sensitive`, and check an app's configuration with `pnpm exec varlock load` from its directory.
+
 ### Wearable Daily Guidance (development)
 
 Android now opens on **Recent patterns**, with the existing investigation and record-entry screen available separately.
