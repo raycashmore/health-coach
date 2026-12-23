@@ -21,7 +21,7 @@ const commandsByTask = new Map(
 );
 const expectedCommands = new Map([
   ['@health-coach/mobile#dev', 'varlock load && expo start --dev-client'],
-  ['@health-coach/web#dev', 'INNGEST_DEV=1 next dev'],
+  ['@health-coach/web#dev', 'INNGEST_DEV=1 varlock run -- next dev'],
   ['@health-coach/web#inngest:dev', 'inngest dev --no-discovery -u http://localhost:3000/api/inngest']
 ]);
 

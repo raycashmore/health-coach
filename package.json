@@ -57,8 +57,7 @@
   },
   "pnpm": {
     "overrides": {
-      "uuid": "11.1.1",
-      "@next/env": "npm:@varlock/nextjs-integration@2.0.1"
+      "uuid": "11.1.1"
     }
   }
 }
