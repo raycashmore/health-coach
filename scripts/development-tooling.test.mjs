@@ -57,7 +57,7 @@ test('key creation preserves existing credentials and saves a bounded new key wi
   assert.throws(
     () =>
       createDevelopmentGatewayKey('example-team', {
-        read: () => ({ AI_GATEWAY_API_KEY: 'existing-fixture' }),
+        read: () => 'existing-fixture',
         run: () => {
           calls++;
         }
@@ -67,18 +67,18 @@ test('key creation preserves existing credentials and saves a bounded new key wi
   assert.equal(calls, 0);
   let saved;
   const result = createDevelopmentGatewayKey('example-team', {
-    read: () => ({}),
+    read: () => undefined,
     run: (command, args) => {
       assert.equal(command, 'vercel');
       assert.ok(args.join(' ').includes('--limit 1 --refresh-period none --expiration 7d'));
       return 'vck_example_fixture';
     },
-    save: (_path, values) => {
-      saved = values;
+    save: (key) => {
+      saved = key;
     }
   });
   assert.equal(result, undefined);
-  assert.deepEqual(saved, { AI_GATEWAY_API_KEY: 'vck_example_fixture' });
+  assert.equal(saved, 'vck_example_fixture');
 });
 
 test('private environment updates round-trip literal values, preserve existing configuration and use restrictive permissions', () => {

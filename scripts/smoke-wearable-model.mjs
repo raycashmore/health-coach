@@ -1,4 +1,4 @@
-import { isMain, readEnvironment, webEnvironmentPath } from './development-environment.mjs';
+import { isMain } from './development-environment.mjs';
 
 export async function runModelSmoke({ allowPaid, model, generate }) {
   if (!allowPaid) throw new Error('Explicit --allow-paid is required. This check invokes the configured model once.');
@@ -37,10 +37,8 @@ if (isMain(import.meta.url)) {
     if (process.argv.length !== 3 || process.argv[2] !== '--allow-paid') {
       throw new Error('Use pnpm ai:smoke --allow-paid to authorize one synthetic generation.');
     }
-    const environment = readEnvironment(webEnvironmentPath);
-    if (!environment.AI_GATEWAY_API_KEY) throw new Error('Configure the server Gateway key first.');
-    process.env.AI_GATEWAY_API_KEY = environment.AI_GATEWAY_API_KEY;
-    console.log(JSON.stringify(await runModelSmoke({ allowPaid: true, model: environment.WEARABLE_REVIEW_MODEL })));
+    if (!process.env.AI_GATEWAY_API_KEY) throw new Error('Configure the server Gateway key first.');
+    console.log(JSON.stringify(await runModelSmoke({ allowPaid: true, model: process.env.WEARABLE_REVIEW_MODEL })));
   } catch {
     console.error(
       'Model readiness was not established. Use --allow-paid and verify the configured model, key and Gateway account permissions. Private requests, responses and errors are suppressed.'

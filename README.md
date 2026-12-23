@@ -34,7 +34,9 @@ More detail is in [docs/architecture.md](docs/architecture.md). The monorepo dec
 ### Environment variables
 
 [varlock](https://varlock.dev) validates the variables declared in the `.env.schema` file of `apps/web` and
-`apps/mobile`. Values stay in the ignored `.env.local` beside each schema. Declare new variables there, mark secrets
+`apps/mobile`. Stored secrets come from the `health-coach` item in the 1Password `Dev` vault (enable the desktop app's CLI
+integration). Generated and machine-specific values stay in the ignored `.env.local` beside each schema, which
+overrides 1Password. Declare new variables there, mark secrets
 `@sensitive`, and check an app's configuration with `pnpm exec varlock load` from its directory.
 
 ### Wearable Daily Guidance (development)
@@ -77,7 +79,6 @@ handling and authorizing its cost:
 ```dotenv
 WEARABLE_AI_ENABLED=true
 WEARABLE_REVIEW_MODEL=openai/gpt-6.1-terra
-AI_GATEWAY_API_KEY=your-private-key
 ```
 
 No model is selected by default. Without that configuration the endpoint returns the deterministic comparison without a
@@ -95,7 +96,7 @@ The development helpers separate configuration from a paid readiness check:
 pnpm ai:models
 
 # Optional: create a new key in an explicitly selected Vercel team (Vercel CLI required).
-# US$1 total, no renewal, seven-day expiry; writes only apps/web/.env.local and preserves existing keys.
+# US$1 total, no renewal, seven-day expiry; stores it in 1Password and preserves an existing key.
 pnpm ai:key:create --team your-vercel-team
 
 # Explicitly authorize one synthetic generation using the configured server model and its real SDK settings.

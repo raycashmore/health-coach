@@ -64,10 +64,9 @@ ledger between runs. Concurrent embedding writers fail closed.
 pnpm retrieval:experiment --cloud
 ```
 
-Credentials are loaded from ignored `private-data/retrieval-cloud/credentials.env`:
-`AI_GATEWAY_API_KEY` and `SUPABASE_ACCESS_TOKEN`. The latter is a Supabase
+varlock reads `AI_GATEWAY_API_KEY` and `SUPABASE_ACCESS_TOKEN` from 1Password, as declared in the root
+`.env.schema`. The latter is a Supabase
 personal management token, not a project key. Never print or commit these values.
-Override the credential file path with `HC_RETRIEVAL_CREDENTIALS_FILE` if needed.
 The runner selects the uniquely named Health Coach project; ambiguous selection
 requires the verified reference in `HC_RETRIEVAL_PROJECT_REF`. A direct OpenAI
 key is not needed. Gateway routing is included in embedding latency.

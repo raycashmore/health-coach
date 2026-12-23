@@ -5,7 +5,7 @@ export function runPrivateCommand(command, args, options = {}) {
   const result = spawnSync(command, args, {
     ...options,
     encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: [options.input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
     timeout: 45_000,
     maxBuffer: 1024 * 1024
   });
