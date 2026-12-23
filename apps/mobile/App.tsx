@@ -8,7 +8,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { BottomNavigation } from './bottom-navigation';
 import type { Destination } from './bottom-navigation';
-import { DailyGuidanceScreen } from './daily-guidance-screen';
+import { CoachScreen } from './coach-screen';
 import { HealthInvestigationScreen } from './health-investigation-screen';
 import { OwnerAccess } from './owner-access';
 import { colors } from './theme';
@@ -27,7 +27,7 @@ export function App() {
                 <TopBar onSignOut={signOut} />
                 {/* Edge-to-edge Android no longer resizes the window for the keyboard, so lift the content here. */}
                 <KeyboardAvoidingView behavior="padding" style={styles.content}>
-                  {destination === 'coach' ? <DailyGuidanceScreen /> : <HealthInvestigationScreen ownerId={ownerId} />}
+                  {destination === 'coach' ? <CoachScreen /> : <HealthInvestigationScreen ownerId={ownerId} />}
                 </KeyboardAvoidingView>
                 <BottomNavigation current={destination} onNavigate={setDestination} />
               </>

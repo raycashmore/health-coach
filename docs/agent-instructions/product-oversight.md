@@ -4,6 +4,14 @@ Use when grooming the backlog, or selecting, expanding or accepting a
 capability. Resume from the
 [current handoff and governing records](issue-tracker.md#start-or-resume).
 
+## Session cycle
+
+Use `ray-groom-backlog` to agree direction, define tasks and approve their
+ranking; use `ray-next-feature` to deliver one selected outcome; normally finish
+with `~/.agents/skills/retro/SKILL.md` to propose improvements to how the work
+was done. Keep each phase explicit in the handoff. When feedback changes the
+product direction, return to grooming before expanding the active feature.
+
 ## Groom the backlog
 
 Grooming sets priority, interactively with the owner, in its own session. Use
@@ -49,6 +57,18 @@ Use the shared `~/.agents/skills/ray-next-feature/` workflow when invoked; its
 `BUILD-BRIEF.md` and `DELIVERY.md` supply reusable structure. Follow
 `SUBAGENTS.md` there if delegation is required and authorized. Keep shared rules
 in those sources rather than copying them here.
+
+For discovery work, lead the existing issue with an owner-readable example:
+what the owner will see or do, what might make it useful, and what the session
+will teach. The agent supplies a sample answer or screen before expanding the
+build. Use the owner's response to refine the hypothesis; a detailed ticket or
+approval to explore does not establish that the experience is understood.
+
+Keep evaluation work alongside the product journey. Agree how feedback will
+inform a change, and put experimental controls in a separate review flow when
+they interrupt the experience being tested. Preserve named learning tools such
+as Langfuse in the acceptance evidence. Show the resulting screen and linked
+trace when that is the agreed learning loop.
 
 ## Handle new evidence
 
