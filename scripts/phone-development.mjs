@@ -190,11 +190,15 @@ export async function phoneDevelopment({ start, requestedDevice }) {
     if (states.web === 'unexpected' || states.metro === 'unexpected')
       throw new Error('A required port is serving an unexpected application; it was left untouched.');
     if (states.web !== 'ready')
-      launch('web', ['--filter', '@health-coach/web', 'exec', 'next', 'dev', '--hostname', '127.0.0.1'], {
-        ...process.env,
-        ...web,
-        INNGEST_DEV: '1'
-      });
+      launch(
+        'web',
+        ['--filter', '@health-coach/web', 'exec', 'varlock', 'run', '--', 'next', 'dev', '--hostname', '127.0.0.1'],
+        {
+          ...process.env,
+          ...web,
+          INNGEST_DEV: '1'
+        }
+      );
     if (states.metro !== 'ready') {
       launch('metro', ['--filter', '@health-coach/mobile', 'exec', 'expo', 'start', '--dev-client', '--localhost'], {
         ...environmentWithoutCi,

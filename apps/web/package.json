@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "next build",
-    "dev": "INNGEST_DEV=1 next dev",
+    "dev": "INNGEST_DEV=1 varlock run -- next dev",
     "inngest:dev": "inngest dev --no-discovery -u http://localhost:3000/api/inngest",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -24,12 +24,14 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "server-only": "^0.0.1",
+    "varlock": "^1.26.0",
     "zod": "^4.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
+    "@varlock/1password-plugin": "^2.0.7",
     "vitest": "^4.1.11"
   }
 }

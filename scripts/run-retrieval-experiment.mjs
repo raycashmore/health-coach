@@ -42,11 +42,8 @@ async function request(url, headers, body, method = 'POST') {
 }
 
 async function main() {
-  if (!process.argv.includes('--cloud'))
-    throw new Error('Use --cloud with the approved project and private credential files');
-  const credentials = await loadCloudCredentials(
-    process.env.HC_RETRIEVAL_CREDENTIALS_FILE ?? path.join(directory, 'credentials.env')
-  );
+  if (!process.argv.includes('--cloud')) throw new Error('Use --cloud with the approved project and credentials');
+  const credentials = loadCloudCredentials(process.env);
   const management = { Authorization: `Bearer ${credentials.managementToken}` };
   const projects = await request('https://api.supabase.com/v1/projects', management, undefined, 'GET');
   const project = selectProject(projects, process.env.HC_RETRIEVAL_PROJECT_REF);

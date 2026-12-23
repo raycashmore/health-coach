@@ -15,7 +15,7 @@
     "doctor:phone": "node scripts/phone-development.mjs",
     "ai:key:create": "node scripts/setup-ai-gateway.mjs",
     "ai:models": "node scripts/list-gateway-models.mjs",
-    "ai:smoke": "node --import tsx scripts/smoke-wearable-model.mjs",
+    "ai:smoke": "varlock run --path apps/web/ -- node --import tsx scripts/smoke-wearable-model.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "import:ancestry:local": "tsx scripts/import-ancestry.ts --target local",
@@ -37,20 +37,22 @@
     "verify:public-content": "node scripts/check-public-secrets.mjs",
     "verify": "pnpm verify:public-content && pnpm format:check && pnpm typecheck && pnpm test",
     "eval:wearable:local": "tsx scripts/evaluate-wearable-review.ts",
-    "lab-context:verify": "pnpm --filter @health-coach/web exec tsx scripts/verify-lab-context.mts",
+    "lab-context:verify": "pnpm --filter @health-coach/web exec varlock run -- tsx scripts/verify-lab-context.mts",
     "lab-context:audit": "pnpm --filter @health-coach/web exec tsx scripts/audit-lab-context-cli.mts",
     "retrieval:prepare": "node scripts/prepare-retrieval.mjs",
-    "retrieval:experiment": "node scripts/run-retrieval-experiment.mjs"
+    "retrieval:experiment": "varlock run -- node scripts/run-retrieval-experiment.mjs"
   },
   "devDependencies": {
     "@health-coach/health-core": "workspace:^",
     "@supabase/supabase-js": "^2.112.3",
+    "@varlock/1password-plugin": "^2.0.7",
     "inngest-cli": "^1.44.0",
     "prettier": "^3.9.6",
     "supabase": "^2.115.0",
     "tsx": "^4.23.12",
     "turbo": "^2.10.11",
     "typescript": "^7.0.2",
+    "varlock": "^1.26.0",
     "zod": "^4.4.3"
   },
   "pnpm": {

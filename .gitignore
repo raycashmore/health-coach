@@ -20,7 +20,7 @@ ios/
 
 # Local configuration and private health data
 .env*
-!.env.example
+!.env.schema
 private-data/
 uploads/
 outputs/

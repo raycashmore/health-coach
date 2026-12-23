@@ -1,12 +1,8 @@
-import { readFile } from 'node:fs/promises';
-import { parseEnv } from 'node:util';
-
 export const embeddingEndpoint = 'https://ai-gateway.vercel.sh/v1/embeddings';
 
-export async function loadCloudCredentials(filename) {
-  const values = parseEnv(await readFile(filename, 'utf8'));
+export function loadCloudCredentials(values) {
   if (!values.AI_GATEWAY_API_KEY?.trim() || !values.SUPABASE_ACCESS_TOKEN?.trim())
-    throw new Error('Set AI_GATEWAY_API_KEY and SUPABASE_ACCESS_TOKEN in the ignored credentials file');
+    throw new Error('Set AI_GATEWAY_API_KEY and SUPABASE_ACCESS_TOKEN through varlock');
   return { gatewayKey: values.AI_GATEWAY_API_KEY.trim(), managementToken: values.SUPABASE_ACCESS_TOKEN.trim() };
 }
 

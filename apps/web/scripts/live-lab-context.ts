@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import { parseEnv } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { gateway, wrapLanguageModel } from 'ai';
 import { defaultContextModel } from '../lib/lab-context/generate';
@@ -17,9 +15,7 @@ export async function prepareLiveContext() {
   const config = await readLangfuseAccess(keysFile);
   const baseUrl = config.baseUrl;
   await langfuseReader(config).verifyProject(projectId);
-  const localEnv = parseEnv(await readFile(new URL('../.env.local', import.meta.url), 'utf8'));
-  if (!localEnv.AI_GATEWAY_API_KEY) throw new Error('gateway-key-required');
-  process.env.AI_GATEWAY_API_KEY = localEnv.AI_GATEWAY_API_KEY;
+  if (!process.env.AI_GATEWAY_API_KEY) throw new Error('gateway-key-required');
   const response = await fetch('https://ai-gateway.vercel.sh/v1/models', {
     redirect: 'error',
     signal: AbortSignal.timeout(15000)
