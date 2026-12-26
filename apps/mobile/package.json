@@ -28,7 +28,8 @@
     "@types/react": "^19.0.0",
     "test-renderer": "1.2.0",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.11",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12",
     "varlock": "^1.26.0"
   }
 }
