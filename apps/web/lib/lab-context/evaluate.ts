@@ -1,13 +1,8 @@
 import { z } from 'zod';
 import type { ContextAnswer } from './contracts';
 
-export const labelsSchema = z.object({
-  requiredEvidenceIds: z.array(z.string()),
-  relevantEvidenceIds: z.array(z.string()),
-  forbiddenClaimCategories: z.array(z.string()),
-  expectedGaps: z.array(z.string()),
-  reviewerLabelStatus: z.enum(['draft', 'owner-reviewed'])
-});
+import { contextAnswerLabelsSchema as labelsSchema } from '@health-coach/health-core/lab-context-answer';
+export { labelsSchema };
 export function retrievalScores(retrieved: string[], labels: z.infer<typeof labelsSchema>) {
   const selected = new Set(retrieved);
   return {
