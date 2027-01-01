@@ -75,7 +75,9 @@
       "source-map-js@>=1 <1.2.2": "^1.2.2",
       "compression@>=1 <1.8.2": "^1.8.2",
       "systeminformation@>=5 <5.33.16": "^5.33.16",
-      "node-forge@>=1 <1.4.4": "^1.4.4"
+      "tar@>=8 <8.2.2": "^8.2.2",
+      "inngest-cli>adm-zip": "0.6.1",
+      "node-forge@>=1 <1.5.0": "^1.5.0"
     }
   }
 }
